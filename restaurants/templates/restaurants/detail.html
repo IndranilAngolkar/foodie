@@ -1,0 +1,154 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ restaurant.name }} - Foodie{% endblock %}
+
+{% block content %}
+<a href="{% url 'home' %}" class="text-decoration-none text-muted">
+    <i class="bi bi-arrow-left"></i> Back to restaurants
+</a>
+
+<div class="menu-hero mt-3 mb-4">
+    <div class="menu-banner {% if not restaurant.image %}grad-1{% endif %}">
+        {% if restaurant.image %}
+            <img src="{{ restaurant.image.url }}" alt="{{ restaurant.name }}">
+        {% else %}
+            🍽️
+        {% endif %}
+        {% if restaurant.is_pure_veg %}<span class="veg-tag">PURE VEG</span>{% endif %}
+    </div>
+
+    <div class="p-4">
+        <div class="d-flex justify-content-between flex-wrap gap-3">
+            <div>
+                <h2 class="fw-bold mb-1">{{ restaurant.name }}</h2>
+                <div class="text-muted">{{ restaurant.cuisine }}</div>
+                <div class="text-muted small"><i class="bi bi-geo-alt"></i> {{ restaurant.address }}</div>
+                {% if restaurant.description %}
+                <p class="small mt-2 mb-0">{{ restaurant.description }}</p>
+                {% endif %}
+            </div>
+            <div class="d-flex gap-2">
+                <div class="stat"><span class="rating-badge">{{ restaurant.rating }} ★</span><small>Rating</small></div>
+                <div class="stat"><strong>{{ restaurant.delivery_time }} min</strong><small>Delivery</small></div>
+                <div class="stat"><strong>₹{{ restaurant.cost_for_two }}</strong><small>For two</small></div>
+            </div>
+        </div>
+        {% if restaurant.offer %}
+        <div class="offer-box mt-3">🏷️ {{ restaurant.offer }}</div>
+        {% endif %}
+    </div>
+</div>
+
+<h5 class="fw-bold mb-3">Menu</h5>
+
+<div class="menu-tools mb-3">
+    <input type="text" id="menuSearch" class="menu-search" placeholder="Search in menu...">
+    <button type="button" class="chip-btn" data-filter="veg">🟢 Veg</button>
+    <button type="button" class="chip-btn" data-filter="non">🔴 Non-veg</button>
+</div>
+
+<div class="bg-white rounded-4 shadow-sm px-4 mb-4">
+    {% regroup dishes by category as groups %}
+    {% for group in groups %}
+    <div class="menu-section">
+        <h5 class="menu-cat">{{ group.grouper|default:"Other" }} ({{ group.list|length }})</h5>
+
+        {% for d in group.list %}
+        <div class="dish-row" data-veg="{% if d.is_veg %}1{% else %}0{% endif %}" data-name="{{ d.name|lower }}">
+            <div>
+                <span class="veg-icon {% if not d.is_veg %}non{% endif %}"></span>
+                <h6 class="fw-semibold mt-2 mb-1">{{ d.name }}</h6>
+                <div class="fw-semibold">₹{{ d.price }}</div>
+                {% if d.description %}
+                <p class="small text-muted mt-2 mb-0">{{ d.description }}</p>
+                {% endif %}
+            </div>
+
+            <div class="dish-media">
+                <div class="dish-img {% cycle 'grad-1' 'grad-2' 'grad-3' 'grad-4' %}">
+                    {% if d.image %}
+                        <img src="{{ d.image.url }}" alt="{{ d.name }}">
+                    {% else %}
+                        {% if d.is_veg %}🥗{% else %}🍗{% endif %}
+                    {% endif %}
+                </div>
+                <form method="post" action="{% url 'add_to_cart' d.pk %}" class="m-0">
+                    {% csrf_token %}
+                    <button type="submit" class="add-btn">ADD</button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% empty %}
+    <p class="py-4 text-center text-muted mb-0">No dishes available right now.</p>
+    {% endfor %}
+</div>
+
+<h5 class="fw-bold mb-3" id="reviews">Ratings &amp; Reviews ({{ reviews|length }})</h5>
+
+<div class="bg-white rounded-4 shadow-sm p-4 mb-4">
+    {% if user.is_authenticated %}
+        {% if can_review %}
+        <form method="post" action="{% url 'add_review' restaurant.pk %}">
+            {% csrf_token %}
+            <h6 class="fw-semibold mb-3">{% if my_review %}Update your review{% else %}Write a review{% endif %}</h6>
+            <div class="mb-3">{{ form.rating }}</div>
+            <div class="mb-3">{{ form.comment }}</div>
+            <button type="submit" class="btn btn-brand px-4">Submit review</button>
+        </form>
+        {% else %}
+        <p class="text-muted mb-0">You can review this restaurant once your order has been delivered.</p>
+        {% endif %}
+    {% else %}
+        <p class="mb-0"><a href="{% url 'login' %}">Login</a> and order to leave a review.</p>
+    {% endif %}
+
+    <hr>
+
+    {% for rv in reviews %}
+    <div class="mb-3 pb-3 {% if not forloop.last %}border-bottom{% endif %}">
+        <div class="d-flex justify-content-between align-items-center">
+            <strong><i class="bi bi-person-circle"></i> {{ rv.user.username }}</strong>
+            <span class="rating-badge">{{ rv.rating }} ★</span>
+        </div>
+        <small class="text-muted">{{ rv.created_at|date:"d M Y" }}</small>
+        {% if rv.comment %}<p class="mt-2 mb-0">{{ rv.comment }}</p>{% endif %}
+    </div>
+    {% empty %}
+    <p class="text-muted text-center mb-0">No reviews yet. Be the first to review!</p>
+    {% endfor %}
+</div>
+
+<script>
+    const rows = document.querySelectorAll('.dish-row');
+    const sections = document.querySelectorAll('.menu-section');
+    let mode = 'all';
+
+    function applyFilters() {
+        const text = document.getElementById('menuSearch').value.toLowerCase();
+        rows.forEach(row => {
+            const isVeg = row.dataset.veg === '1';
+            const typeOk = mode === 'all' || (mode === 'veg' && isVeg) || (mode === 'non' && !isVeg);
+            const textOk = row.dataset.name.includes(text);
+            row.style.display = (typeOk && textOk) ? '' : 'none';
+        });
+        sections.forEach(section => {
+            const anyVisible = [...section.querySelectorAll('.dish-row')].some(r => r.style.display !== 'none');
+            section.style.display = anyVisible ? '' : 'none';
+        });
+    }
+
+    document.querySelectorAll('[data-filter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            mode = (mode === btn.dataset.filter) ? 'all' : btn.dataset.filter;
+            document.querySelectorAll('[data-filter]').forEach(b =>
+                b.classList.toggle('active', b.dataset.filter === mode));
+            applyFilters();
+        });
+    });
+
+    document.getElementById('menuSearch').addEventListener('input', applyFilters);
+    
+</script>
+{% endblock %}

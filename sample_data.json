@@ -1,0 +1,374 @@
+[
+{
+  "model": "restaurants.category",
+  "pk": 1,
+  "fields": {
+    "name": "Starters",
+    "emoji": "🍢"
+  }
+},
+{
+  "model": "restaurants.category",
+  "pk": 2,
+  "fields": {
+    "name": "Main Course",
+    "emoji": "🍛"
+  }
+},
+{
+  "model": "restaurants.category",
+  "pk": 3,
+  "fields": {
+    "name": "Biryani & Rice",
+    "emoji": "🍚"
+  }
+},
+{
+  "model": "restaurants.category",
+  "pk": 4,
+  "fields": {
+    "name": "Breads",
+    "emoji": "🍞"
+  }
+},
+{
+  "model": "restaurants.category",
+  "pk": 5,
+  "fields": {
+    "name": "Desserts",
+    "emoji": "🍰"
+  }
+},
+{
+  "model": "restaurants.category",
+  "pk": 6,
+  "fields": {
+    "name": "Beverages",
+    "emoji": "🥤"
+  }
+},
+{
+  "model": "restaurants.restaurant",
+  "pk": 1,
+  "fields": {
+    "name": "Spice Route Kitchen",
+    "description": "Authentic North Indian curries and tandoor specials",
+    "cuisine": "North Indian",
+    "address": "12 MG Road, Central Market",
+    "rating": "4.0",
+    "image": "",
+    "is_open": true,
+    "delivery_time": 35,
+    "cost_for_two": 600,
+    "offer": "50% OFF up to ₹100",
+    "is_pure_veg": false,
+    "owner": null
+  }
+},
+{
+  "model": "restaurants.restaurant",
+  "pk": 2,
+  "fields": {
+    "name": "Biryani Junction",
+    "description": "Slow-cooked dum biryanis and kebabs",
+    "cuisine": "Hyderabadi",
+    "address": "45 Park Street, Food Court Lane",
+    "rating": "4.2",
+    "image": "",
+    "is_open": true,
+    "delivery_time": 25,
+    "cost_for_two": 550,
+    "offer": "Free delivery",
+    "is_pure_veg": false,
+    "owner": null
+  }
+},
+{
+  "model": "restaurants.restaurant",
+  "pk": 3,
+  "fields": {
+    "name": "Pizza Piazza",
+    "description": "Wood-fired pizzas, pastas and desserts",
+    "cuisine": "Italian",
+    "address": "8 Lake View Road",
+    "rating": "4.0",
+    "image": "",
+    "is_open": true,
+    "delivery_time": 30,
+    "cost_for_two": 700,
+    "offer": "Flat ₹75 OFF",
+    "is_pure_veg": false,
+    "owner": null
+  }
+},
+{
+  "model": "restaurants.restaurant",
+  "pk": 4,
+  "fields": {
+    "name": "Green Leaf Cafe",
+    "description": "",
+    "cuisine": "Healthy",
+    "address": "7th Main, Outer Ring Road",
+    "rating": "4.5",
+    "image": "",
+    "is_open": true,
+    "delivery_time": 20,
+    "cost_for_two": 350,
+    "offer": "25% OFF On Order Above 700",
+    "is_pure_veg": true,
+    "owner": null
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 1,
+  "fields": {
+    "restaurant": 1,
+    "category": 1,
+    "name": "Paneer Tikka",
+    "description": "",
+    "price": "249.00",
+    "image": "",
+    "is_veg": true,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 2,
+  "fields": {
+    "restaurant": 1,
+    "category": 1,
+    "name": "Chicken Tikka",
+    "description": "",
+    "price": "299.00",
+    "image": "",
+    "is_veg": false,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 3,
+  "fields": {
+    "restaurant": 1,
+    "category": 2,
+    "name": "Butter Chicken",
+    "description": "",
+    "price": "349.00",
+    "image": "",
+    "is_veg": false,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 4,
+  "fields": {
+    "restaurant": 1,
+    "category": 2,
+    "name": "Dal Makhani",
+    "description": "",
+    "price": "229.00",
+    "image": "",
+    "is_veg": true,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 5,
+  "fields": {
+    "restaurant": 1,
+    "category": 4,
+    "name": "Butter Naan",
+    "description": "",
+    "price": "49.00",
+    "image": "",
+    "is_veg": true,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 6,
+  "fields": {
+    "restaurant": 1,
+    "category": 5,
+    "name": "Gulab Jamun",
+    "description": "",
+    "price": "99.00",
+    "image": "",
+    "is_veg": true,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 7,
+  "fields": {
+    "restaurant": 2,
+    "category": 1,
+    "name": "Chicken 65",
+    "description": "",
+    "price": "229.00",
+    "image": "",
+    "is_veg": false,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 8,
+  "fields": {
+    "restaurant": 2,
+    "category": 3,
+    "name": "Chicken Dum Biryani",
+    "description": "",
+    "price": "299.00",
+    "image": "",
+    "is_veg": false,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 9,
+  "fields": {
+    "restaurant": 2,
+    "category": 3,
+    "name": "Veg Biryani",
+    "description": "",
+    "price": "199.00",
+    "image": "",
+    "is_veg": true,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 10,
+  "fields": {
+    "restaurant": 2,
+    "category": 3,
+    "name": "Mutton Biryani",
+    "description": "",
+    "price": "399.00",
+    "image": "",
+    "is_veg": false,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 11,
+  "fields": {
+    "restaurant": 2,
+    "category": 5,
+    "name": "Double Ka Meetha",
+    "description": "",
+    "price": "100.00",
+    "image": "",
+    "is_veg": true,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 12,
+  "fields": {
+    "restaurant": 2,
+    "category": 6,
+    "name": "Masala Soda",
+    "description": "",
+    "price": "79.00",
+    "image": "",
+    "is_veg": true,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 13,
+  "fields": {
+    "restaurant": 3,
+    "category": 1,
+    "name": "Garlic Bread With Cheese",
+    "description": "",
+    "price": "149.00",
+    "image": "",
+    "is_veg": true,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 14,
+  "fields": {
+    "restaurant": 3,
+    "category": 2,
+    "name": "Pepperoni Pizza",
+    "description": "",
+    "price": "399.00",
+    "image": "",
+    "is_veg": false,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 15,
+  "fields": {
+    "restaurant": 3,
+    "category": 2,
+    "name": "Margherita Pizza",
+    "description": "",
+    "price": "299.00",
+    "image": "",
+    "is_veg": true,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 16,
+  "fields": {
+    "restaurant": 3,
+    "category": 2,
+    "name": "Penne Alfredo Pasta",
+    "description": "",
+    "price": "250.00",
+    "image": "",
+    "is_veg": true,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 17,
+  "fields": {
+    "restaurant": 3,
+    "category": 5,
+    "name": "Tiramisu",
+    "description": "",
+    "price": "150.00",
+    "image": "",
+    "is_veg": true,
+    "is_available": true
+  }
+},
+{
+  "model": "restaurants.dish",
+  "pk": 18,
+  "fields": {
+    "restaurant": 3,
+    "category": 6,
+    "name": "Cold Coffee",
+    "description": "",
+    "price": "120.00",
+    "image": "",
+    "is_veg": true,
+    "is_available": true
+  }
+}
+]

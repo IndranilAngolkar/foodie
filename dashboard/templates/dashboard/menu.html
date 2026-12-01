@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Menu - Foodie{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+    <h2 class="fw-bold mb-0">🍽️ Manage Menu</h2>
+    <a href="{% url 'dish_add' %}" class="btn btn-brand px-4">+ Add dish</a>
+</div>
+
+<div class="chip-row mb-4">
+    <a href="{% url 'dashboard' %}" class="chip-btn text-decoration-none text-dark">Orders</a>
+    <a href="{% url 'dashboard_menu' %}" class="chip-btn text-decoration-none active">Menu</a>
+</div>
+
+<div class="bg-white rounded-4 shadow-sm px-4">
+    {% regroup dishes by restaurant as restaurant_groups %}
+    {% for rg in restaurant_groups %}
+    <h5 class="menu-cat">{{ rg.grouper.name }} ({{ rg.list|length }})</h5>
+
+    {% for d in rg.list %}
+    <div class="dish-row align-items-center {% if not d.is_available %}opacity-50{% endif %}">
+        <div class="d-flex align-items-center gap-3">
+            <div class="dish-img grad-{% cycle '1' '2' '3' '4' %}" style="width:70px; height:70px; flex:0 0 70px; font-size:1.6rem;">
+                {% if d.image %}
+                    <img src="{{ d.image.url }}" alt="{{ d.name }}">
+                {% else %}
+                    {% if d.is_veg %}🥗{% else %}🍗{% endif %}
+                {% endif %}
+            </div>
+            <div>
+                <span class="veg-icon {% if not d.is_veg %}non{% endif %}"></span>
+                <strong class="ms-1">{{ d.name }}</strong>
+                {% if not d.is_available %}<span class="badge bg-secondary ms-1">Hidden</span>{% endif %}
+                <div class="small text-muted">{{ d.category|default:"No category" }} • ₹{{ d.price }}</div>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 flex-wrap justify-content-end">
+            <a href="{% url 'dish_edit' d.pk %}" class="btn btn-outline-secondary btn-sm">Edit</a>
+
+            <form method="post" action="{% url 'dish_toggle' d.pk %}" class="m-0">
+                {% csrf_token %}
+                <button class="btn btn-outline-warning btn-sm">
+                    {% if d.is_available %}Hide{% else %}Show{% endif %}
+                </button>
+            </form>
+
+            <form method="post" action="{% url 'dish_delete' d.pk %}" class="m-0"
+                  onsubmit="return confirm('Delete {{ d.name|escapejs }}? This cannot be undone.');">
+                {% csrf_token %}
+                <button class="btn btn-outline-danger btn-sm">Delete</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+    {% empty %}
+    <div class="text-center py-5">
+        <div style="font-size:4rem;">📋</div>
+        <p class="text-muted">No dishes yet. Click <strong>+ Add dish</strong> to create your first one.</p>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

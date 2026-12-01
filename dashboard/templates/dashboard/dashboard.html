@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+
+{% block title %}Restaurant Dashboard - Foodie{% endblock %}
+
+{% block content %}
+<h2 class="fw-bold mb-4">📊 Restaurant Dashboard</h2>
+
+<div class="chip-row mb-4">
+    <a href="{% url 'dashboard' %}" class="chip-btn text-decoration-none active">Orders</a>
+    <a href="{% url 'dashboard_menu' %}" class="chip-btn text-decoration-none text-dark">Menu</a>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <div class="fs-2 fw-bold text-danger">{{ stats.new }}</div>
+            <small class="text-muted">New orders</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <div class="fs-2 fw-bold text-warning">{{ stats.active }}</div>
+            <small class="text-muted">In progress</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <div class="fs-2 fw-bold">{{ stats.today }}</div>
+            <small class="text-muted">Orders today</small>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <div class="fs-2 fw-bold text-success">₹{{ stats.revenue }}</div>
+            <small class="text-muted">Delivered today</small>
+        </div>
+    </div>
+</div>
+
+<div class="chip-row mb-4">
+    <a href="{% url 'dashboard' %}" class="chip-btn text-decoration-none text-dark {% if not status %}active{% endif %}">All</a>
+    {% for value, label in status_choices %}
+    <a href="?status={{ value }}" class="chip-btn text-decoration-none text-dark {% if status == value %}active{% endif %}">{{ label }}</a>
+    {% endfor %}
+</div>
+
+{% for order in orders %}
+<div class="card shadow-sm mb-3">
+    <div class="card-body">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+            <div>
+                <h5 class="mb-0">Order #{{ order.pk }}
+                    <small class="text-muted fs-6">• {{ order.restaurant.name }}</small>
+                </h5>
+                <small class="text-muted">
+                    {{ order.created_at|date:"d M Y, h:i A" }} • {{ order.user.username }} • 📞 {{ order.phone }}
+                </small>
+            </div>
+            <span class="badge align-self-start fs-6
+                {% if order.status == 'placed' %}bg-danger
+                {% elif order.status == 'delivered' %}bg-success
+                {% elif order.status == 'cancelled' %}bg-secondary
+                {% else %}bg-warning text-dark{% endif %}">
+                {{ order.get_status_display }}
+            </span>
+        </div>
+
+        <hr>
+        {% for item in order.items.all %}
+        <div class="d-flex justify-content-between">
+            <span>{{ item.dish_name }} × {{ item.quantity }}</span>
+            <span>₹{{ item.subtotal }}</span>
+        </div>
+        {% endfor %}
+        <hr>
+
+        <div class="d-flex justify-content-between flex-wrap gap-2 align-items-center">
+            <div>
+                <strong>Total: ₹{{ order.total }}</strong>
+                <div class="small text-muted">📍 {{ order.address }}</div>
+            </div>
+
+            {% if order.status != 'delivered' and order.status != 'cancelled' %}
+            <div class="d-flex gap-2">
+                <form method="post" action="{% url 'update_status' order.pk %}" class="m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="next">
+                    <button class="btn btn-brand btn-sm px-3">
+                        {% if order.status == 'placed' %}Accept &amp; start preparing
+                        {% elif order.status == 'preparing' %}Out for delivery
+                        {% else %}Mark delivered{% endif %}
+                    </button>
+                </form>
+                {% if order.status == 'placed' or order.status == 'preparing' %}
+                <form method="post" action="{% url 'update_status' order.pk %}" class="m-0">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="cancel">
+                    <button class="btn btn-outline-danger btn-sm">Cancel</button>
+                </form>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% empty %}
+<div class="text-center py-5">
+    <div style="font-size: 4rem;">📭</div>
+    <p class="text-muted">No orders here yet.</p>
+</div>
+{% endfor %}
+{% endblock %}

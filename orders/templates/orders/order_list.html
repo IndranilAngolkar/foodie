@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}My Orders - Foodie{% endblock %}
+
+{% block content %}
+<h2 class="mb-4">My Orders</h2>
+
+<div class="list-group shadow-sm">
+    {% for order in orders %}
+    <a href="{% url 'order_detail' order.pk %}" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+        <div>
+            <h6 class="mb-1">Order #{{ order.pk }} • {{ order.restaurant.name }}</h6>
+            <small class="text-muted">{{ order.created_at|date:"d M Y, h:i A" }}</small>
+        </div>
+        <div class="text-end">
+            <strong class="d-block">₹{{ order.total }}</strong>
+            <span class="badge bg-secondary">{{ order.get_status_display }}</span>
+        </div>
+    </a>
+    {% empty %}
+    <div class="list-group-item text-center py-4">
+        You haven't placed any orders yet. <a href="{% url 'home' %}">Browse restaurants</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

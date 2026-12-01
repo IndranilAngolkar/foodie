@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Foodie - Order food online{% endblock %}
+
+{% block content %}
+<form method="get">
+
+    <!-- Hero + search -->
+    <div class="hero mb-4">
+        <h1>Your cravings,<br>delivered fresh</h1>
+        <p class="mb-3" style="opacity:.9">Order from the best restaurants near you</p>
+
+        <div class="d-flex align-items-center gap-3 flex-wrap">
+            <div class="search-box flex-grow-1" style="max-width: 560px;">
+                <i class="bi bi-search text-muted"></i>
+                <input type="text" name="q" value="{{ q }}" placeholder='Search "biryani", "pizza" or a restaurant'>
+                <button type="submit" class="btn btn-brand btn-sm px-3">Search</button>
+            </div>
+
+            <div class="form-check form-switch veg-switch mb-0">
+                <input class="form-check-input" type="checkbox" role="switch" id="vegSwitch"
+                       name="veg" value="1" {% if veg %}checked{% endif %} onchange="this.form.submit()">
+                <label class="form-check-label" for="vegSwitch">VEG MODE</label>
+            </div>
+        </div>
+
+        <span class="hero-emoji d-none d-md-block">🛵</span>
+    </div>
+
+    <!-- Categories -->
+    <h6 class="section-title">WHAT'S ON YOUR MIND?</h6>
+    <div class="cat-row mb-2">
+        <label class="cat-item">
+            <input type="radio" name="category" value="" {% if not category %}checked{% endif %} onchange="this.form.submit()">
+            <div class="cat-circle">🍴</div>
+            <small>All</small>
+        </label>
+        {% for c in categories %}
+        <label class="cat-item">
+            <input type="radio" name="category" value="{{ c.pk }}"
+                   {% if category == c.pk|stringformat:"s" %}checked{% endif %} onchange="this.form.submit()">
+            <div class="cat-circle">{{ c.emoji }}</div>
+            <small>{{ c.name }}</small>
+        </label>
+        {% endfor %}
+    </div>
+
+    <!-- Filter chips -->
+    <div class="chip-row mb-4">
+        <select name="sort" class="chip-select" onchange="this.form.submit()">
+            <option value="">Sort by</option>
+            <option value="rating" {% if sort == 'rating' %}selected{% endif %}>Rating: High to low</option>
+            <option value="time" {% if sort == 'time' %}selected{% endif %}>Delivery time</option>
+            <option value="cost_low" {% if sort == 'cost_low' %}selected{% endif %}>Cost: Low to high</option>
+            <option value="cost_high" {% if sort == 'cost_high' %}selected{% endif %}>Cost: High to low</option>
+        </select>
+
+        <select name="cuisine" class="chip-select" onchange="this.form.submit()">
+            <option value="">All cuisines</option>
+            {% for c in cuisines %}
+            <option value="{{ c }}" {% if cuisine == c %}selected{% endif %}>{{ c }}</option>
+            {% endfor %}
+        </select>
+
+        <label class="chip-check">
+            <input type="checkbox" name="rating" value="4" {% if rating %}checked{% endif %} onchange="this.form.submit()">
+            <span>⭐ Rating 4.0+</span>
+        </label>
+
+        <label class="chip-check">
+            <input type="checkbox" name="fast" value="1" {% if fast %}checked{% endif %} onchange="this.form.submit()">
+            <span>⚡ Fast delivery</span>
+        </label>
+
+        {% if has_filters %}
+        <a href="{% url 'home' %}" class="chip-clear">✕ Clear all</a>
+        {% endif %}
+    </div>
+</form>
+
+<h6 class="section-title">{{ restaurants|length }} RESTAURANTS DELIVERING TO YOU</h6>
+
+<div class="row g-4">
+    {% for r in restaurants %}
+    <div class="col-md-6 col-lg-4">
+        <a href="{% url 'restaurant_detail' r.pk %}" class="r-card">
+            <div class="r-img {% cycle 'grad-1' 'grad-2' 'grad-3' 'grad-4' %}">
+                {% if r.image %}
+                    <img src="{{ r.image.url }}" alt="{{ r.name }}">
+                {% else %}
+                    🍽️
+                {% endif %}
+                <span class="time-pill">🕒 {{ r.delivery_time }} mins</span>
+                {% if r.is_pure_veg %}<span class="veg-tag">PURE VEG</span>{% endif %}
+                {% if r.offer %}<div class="offer-strip">🏷️ {{ r.offer }}</div>{% endif %}
+            </div>
+            <div class="p-3">
+                <div class="d-flex justify-content-between align-items-start gap-2">
+                    <h5 class="mb-1 fw-semibold">{{ r.name }}</h5>
+                    <span class="rating-badge">{{ r.rating }} ★</span>
+                </div>
+                <div class="text-muted small">{{ r.cuisine }} • ₹{{ r.cost_for_two }} for two</div>
+                <div class="text-muted small mt-1"><i class="bi bi-geo-alt"></i> {{ r.address }}</div>
+            </div>
+        </a>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+        <div style="font-size: 4rem;">🔍</div>
+        <h5 class="mt-2">No restaurants found</h5>
+        <p class="text-muted">Try a different search or clear your filters.</p>
+        <a href="{% url 'home' %}" class="btn btn-brand">Clear filters</a>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
