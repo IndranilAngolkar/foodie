@@ -33,6 +33,7 @@
                         {% if user.restaurants.exists %}
                         <li><a class="dropdown-item" href="{% url 'dashboard' %}">📊 Restaurant Dashboard</a></li>
                         {% endif %}
+                        <li><a class="dropdown-item" href="{% url 'profile' %}">My Profile</a></li>
                         <li><a class="dropdown-item" href="{% url 'order_list' %}">My Orders</a></li>
                         <li>
                             <form method="post" action="{% url 'logout' %}" class="m-0">
