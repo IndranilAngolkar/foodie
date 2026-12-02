@@ -116,3 +116,31 @@ def order_list(request):
 def order_detail(request, pk):
     order = get_object_or_404(Order, pk=pk, user=request.user)
     return render(request, 'orders/order_detail.html', {'order': order})
+
+
+@login_required
+@require_POST
+def reorder(request, pk):
+    order = get_object_or_404(Order, pk=pk, user=request.user)
+
+    # Start a fresh cart, because a cart can hold only one restaurant
+    CartItem.objects.filter(user=request.user).delete()
+
+    added, skipped = 0, 0
+    for item in order.items.select_related('dish'):
+        dish = item.dish
+        if dish and dish.is_available:
+            CartItem.objects.create(user=request.user, dish=dish, quantity=item.quantity)
+            added += 1
+        else:
+            skipped += 1
+
+    if added == 0:
+        messages.error(request, 'Sorry, none of these dishes are available right now.')
+        return redirect('order_detail', pk=order.pk)
+
+    if skipped:
+        messages.warning(request, f'{skipped} item(s) are no longer available and were left out.')
+    else:
+        messages.success(request, 'Items from your previous order were added to the cart.')
+    return redirect('cart')

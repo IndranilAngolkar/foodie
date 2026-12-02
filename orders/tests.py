@@ -4,7 +4,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from orders.models import CartItem, Order
+from orders.models import CartItem, Order, OrderItem
 from restaurants.models import Dish, Restaurant, Review
 
 # Create your tests here.
@@ -61,3 +61,18 @@ class FoodieTests(TestCase):
         self.client.login(username='owner', password='pass12345')
         resp = self.client.get(reverse('dashboard'))
         self.assertEqual(resp.status_code, 200)
+        
+    def test_reorder_fills_cart_with_available_dishes(self):
+        order = Order.objects.create(
+            user=self.customer, restaurant=self.r1, address='X',
+            phone='9999999999', total=Decimal('100'), status='delivered',
+        )
+        OrderItem.objects.create(order=order, dish=self.d1, dish_name='D1',
+                                 price=Decimal('100'), quantity=2)
+        self.client.login(username='cust', password='pass12345')
+
+        self.client.post(reverse('reorder', args=[order.pk]))
+
+        item = CartItem.objects.get(user=self.customer)
+        self.assertEqual(item.dish, self.d1)
+        self.assertEqual(item.quantity, 2)
