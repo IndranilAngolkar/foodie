@@ -2,6 +2,19 @@
 
 A Zomato-style food ordering app built with Django, MySQL, Bootstrap and Django REST Framework.
 
+## Screenshots
+
+| Home | Menu |
+|---|---|
+| ![Home](docs/screenshots/home.png) | ![Menu](docs/screenshots/menu.png) |
+
+| Cart | Owner dashboard |
+|---|---|
+| ![Cart](docs/screenshots/cart.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+
+### Mobile view
+<img src="docs/screenshots/mobile.png" width="300" alt="Mobile view">
+
 ## Features
 - Browse restaurants, search and filter (cuisine, veg mode, rating, delivery time)
 - Sign up / login, cart, checkout with saved address
@@ -9,6 +22,8 @@ A Zomato-style food ordering app built with Django, MySQL, Bootstrap and Django 
 - Reviews and ratings (only after delivery)
 - Restaurant owner dashboard: manage orders and menu
 - REST API: `/api/restaurants/`, `/api/restaurants/<id>/`, `/api/my-orders/`
+- My Profile page with a saved delivery address
+- Reorder a previous order with one click
 
 ## Setup
 1. Install Python 3.12+ and MySQL Server.
